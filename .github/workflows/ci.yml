@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t demo-react-docker-k8s-frontend:local .
+      - name: Arranca con las mismas restricciones que en Kubernetes
+        run: |
+          docker run -d --name demo -p 8080:8080 --user 101 --read-only --tmpfs /tmp \
+            --cap-drop ALL --security-opt no-new-privileges demo-react-docker-k8s-frontend:local
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors \
+            --output /dev/null http://localhost:8080/ || { docker logs demo; exit 1; }
