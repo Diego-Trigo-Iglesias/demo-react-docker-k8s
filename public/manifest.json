@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Demo K8s",
+  "name": "Demo React + Docker + Kubernetes",
   "icons": [
     {
       "src": "favicon.ico",
